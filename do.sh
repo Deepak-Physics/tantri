@@ -23,7 +23,8 @@ fmt() {
 	else
 		poetry run black .
 	fi
-	find . -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
+	find tantri -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
+	find tests -type f -name "*.py" -exec sed -i -e 's/    /\t/g' {} \;
 }
 
 test() {
