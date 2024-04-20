@@ -1,6 +1,6 @@
 import logging
 from tantri.meta import __version__
-from tantri.simple_telegraph_time_series import SimpleTelegraphTimeSeries
+from tantri.simple_telegraph import SimpleTelegraphTimeSeries
 
 
 def get_version():
