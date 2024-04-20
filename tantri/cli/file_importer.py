@@ -1,5 +1,8 @@
 import json
 import logging
+import tantri.cli.input_files
+from typing import Sequence
+import tantri.dipoles
 
 _logger = logging.getLogger(__name__)
 
@@ -8,8 +11,14 @@ _logger = logging.getLogger(__name__)
 # TODO: if this ever matters, can improve file handling.
 
 
-def read_json_file(filename):
+def read_data_from_filename(filename: str):
 	try:
-		return json.load(filename)
-	except Exception:
-		_logger.exception(f"failed on reading filename {filename}")
+		with open(filename, "r") as file:
+			return json.load(file)
+	except Exception as e:
+		_logger.error(f"failed to read the file {filename}, raising and aborting", exc_info=e)
+
+
+def read_dots_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
+	data = read_data_from_filename(filename)
+	return tantri.cli.input_files.rows_to_dots(data)
