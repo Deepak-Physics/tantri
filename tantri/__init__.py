@@ -1,5 +1,6 @@
 import logging
 from tantri.meta import __version__
+from tantri.simple_telegraph_time_series import SimpleTelegraphTimeSeries
 
 
 def get_version():
@@ -7,3 +8,9 @@ def get_version():
 
 
 logging.getLogger(__name__).addHandler(logging.NullHandler())
+
+__all__ = [
+	"SimpleTelegraphTimeSeries",
+	"__version__",
+	"get_version",
+]
