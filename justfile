@@ -28,7 +28,7 @@ update-snapshots:
 	fi
 
 # run all tests
-test:
+test: fmt
 	#!/usr/bin/env bash
 	set -euxo pipefail
 	
