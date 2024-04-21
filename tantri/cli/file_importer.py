@@ -22,3 +22,8 @@ def read_data_from_filename(filename: str):
 def read_dots_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
 	data = read_data_from_filename(filename)
 	return tantri.cli.input_files.rows_to_dots(data)
+
+
+def read_dipoles_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
+	data = read_data_from_filename(filename)
+	return tantri.cli.input_files.rows_to_dots(data)
