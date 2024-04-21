@@ -1,6 +1,5 @@
 import json
 from tantri.dipoles.generation import DipoleGenerationConfig, Orientation
-import dataclasses
 
 
 def test_serialise_generation_config_to_json(snapshot):
@@ -20,7 +19,7 @@ def test_serialise_generation_config_to_json(snapshot):
 		generation_seed=1234,
 	)
 
-	config_json = json.dumps(dataclasses.asdict(config), indent="\t")
+	config_json = json.dumps(config.as_dict(), indent="\t")
 	assert config_json == snapshot
 
 
@@ -64,6 +63,6 @@ def test_serialise_deserialise_dipole_generation_config_back_and_forth():
 		generation_seed=1234,
 	)
 
-	config_json = json.dumps(dataclasses.asdict(config), indent="\t")
+	config_json = json.dumps(config.as_dict(), indent="\t")
 	data = json.loads(config_json)
 	assert config == DipoleGenerationConfig(**data)

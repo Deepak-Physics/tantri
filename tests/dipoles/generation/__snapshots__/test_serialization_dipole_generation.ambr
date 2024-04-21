@@ -1,6 +1,6 @@
 # serializer version: 1
 # name: test_deserialise_json_to_generation_config
-  DipoleGenerationConfig(x_min=-5, x_max=5, y_min=-4.2, y_max=39, z_min=1.2, z_max=80, mag=1000, w_log_min=-5.5, w_log_max=6.6, orientation='RANDOM', dipole_count=15, generation_seed=1234)
+  DipoleGenerationConfig(x_min=-5, x_max=5, y_min=-4.2, y_max=39, z_min=1.2, z_max=80, mag=1000, w_log_min=-5.5, w_log_max=6.6, orientation=<Orientation.RANDOM: 'RANDOM'>, dipole_count=15, generation_seed=1234)
 # ---
 # name: test_serialise_generation_config_to_json
   '''

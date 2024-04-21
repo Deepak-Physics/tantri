@@ -1,6 +1,6 @@
 import numpy
 from typing import Sequence, Optional
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from tantri.dipoles.types import DipoleTO
 from enum import Enum
 import logging
@@ -43,6 +43,17 @@ class DipoleGenerationConfig:
 	dipole_count: int
 	generation_seed: int
 
+	def __post_init__(self):
+		# This allows us to transparently set this with a string, while providing early warning of a type error
+		self.orientation = Orientation(self.orientation)
+
+	def as_dict(self) -> dict:
+		return_dict = asdict(self)
+
+		return_dict["orientation"] = return_dict["orientation"].value
+
+		return return_dict
+
 
 def make_dipoles(
 	config: DipoleGenerationConfig,
@@ -55,6 +66,7 @@ def make_dipoles(
 		)
 		rng = numpy.random.default_rng(config.generation_seed)
 	else:
+		_logger.info("Using overridden rng, of unknown seed")
 		rng = rng_override
 
 	dipoles = []
