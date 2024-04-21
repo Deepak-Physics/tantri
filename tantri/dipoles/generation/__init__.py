@@ -6,14 +6,19 @@ from enum import Enum
 import logging
 
 
-_logger = logging.getLogger(__name__)
 # stuff for generating random dipoles from parameters
 
+_logger = logging.getLogger(__name__)
 
-class Orientation(Enum):
-	XY = 1
-	Z = 2
-	RANDOM = 3
+
+class Orientation(str, Enum):
+	# Enum for orientation, making string for json serialisation purposes
+	#
+	# Note that htis might not be infinitely extensible?
+	# https://stackoverflow.com/questions/75040733/is-there-a-way-to-use-strenum-in-earlier-python-versions
+	XY = "XY"
+	Z = "Z"
+	RANDOM = "RANDOM"
 
 
 # A description of the parameters needed to generate random dipoles

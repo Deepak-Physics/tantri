@@ -1,6 +1,7 @@
 from tantri.dipoles.generation import DipoleGenerationConfig, make_dipoles, Orientation
 import numpy
 
+
 def test_generation_simple_xy_override_rng(snapshot):
 
 	rng = numpy.random.default_rng(1234)
@@ -16,11 +17,12 @@ def test_generation_simple_xy_override_rng(snapshot):
 		w_log_max=0,
 		orientation=Orientation.XY,
 		dipole_count=5,
-		generation_seed=999999, # should not be used
+		generation_seed=999999,  # should not be used
 	)
 
 	dipoles = make_dipoles(config, rng)
 	assert dipoles == snapshot
+
 
 def test_generation_simple_xy(snapshot):
 
@@ -42,6 +44,7 @@ def test_generation_simple_xy(snapshot):
 	dipoles = make_dipoles(config)
 	assert dipoles == snapshot
 
+
 def test_generation_simple_z(snapshot):
 
 	config = DipoleGenerationConfig(
@@ -62,6 +65,7 @@ def test_generation_simple_z(snapshot):
 	dipoles = make_dipoles(config)
 	assert dipoles == snapshot
 
+
 def test_generation_simple_random(snapshot):
 
 	config = DipoleGenerationConfig(
@@ -81,4 +85,3 @@ def test_generation_simple_random(snapshot):
 
 	dipoles = make_dipoles(config)
 	assert dipoles == snapshot
-
