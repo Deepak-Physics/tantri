@@ -23,7 +23,7 @@ class DotPosition:
 
 
 @dataclass
-class Dipole:
+class WrappedDipole:
 	# assumed len 3
 	p: numpy.ndarray
 	s: numpy.ndarray
@@ -94,10 +94,29 @@ class Dipole:
 		self.state *= -1
 
 
+def get_wrapped_dipoles(
+	dipole_tos: typing.Sequence[DipoleTO],
+	dots: typing.Sequence[DotPosition],
+	measurement_type: DipoleMeasurementType,
+) -> typing.Sequence[WrappedDipole]:
+	return [
+		WrappedDipole(
+			p=dipole_to.p,
+			s=dipole_to.s,
+			w=dipole_to.w,
+			dot_positions=dots,
+			measurement_type=measurement_type,
+		)
+		for dipole_to in dipole_tos
+	]
+
+
 class DipoleTimeSeries:
 	def __init__(
 		self,
-		dipoles: typing.Sequence[Dipole],
+		dipoles: typing.Sequence[DipoleTO],
+		dots: typing.Sequence[DotPosition],
+		measurement_type: DipoleMeasurementType,
 		dt: float,
 		rng_to_use: typing.Optional[numpy.random.Generator] = None,
 	):
@@ -107,7 +126,7 @@ class DipoleTimeSeries:
 		else:
 			self.rng = rng_to_use
 
-		self.dipoles = dipoles
+		self.dipoles = get_wrapped_dipoles(dipoles, dots, measurement_type)
 		self.state = 0
 		self.dt = dt
 
@@ -125,7 +144,7 @@ class DipoleTimeSeries:
 
 
 __all__ = [
-	"Dipole",
+	"WrappedDipole",
 	"DipoleTimeSeries",
 	"DipoleTO",
 ]

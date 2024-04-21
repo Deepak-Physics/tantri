@@ -60,7 +60,11 @@ def read_files(dipoles_file, dots_file):
 		f"Received parameters [dipoles_file: {dipoles_file}] and [dots_file: {dots_file}]"
 	)
 	dipoles = tantri.cli.file_importer.read_dipoles_json_file(dipoles_file)
-	_logger.info(dipoles)
+	dots = tantri.cli.file_importer.read_dots_json_file(dots_file)
+	for dipole in dipoles:
+		_logger.info(dipole)
+	for dot in dots:
+		_logger.info(dot)
 
 
 @cli.command()
