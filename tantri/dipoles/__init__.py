@@ -3,6 +3,7 @@ import numpy
 import numpy.random
 import typing
 from enum import Enum
+from tantri.dipoles.types import DipoleTO
 
 import logging
 
@@ -126,4 +127,5 @@ class DipoleTimeSeries:
 __all__ = [
 	"Dipole",
 	"DipoleTimeSeries",
+	"DipoleTO",
 ]

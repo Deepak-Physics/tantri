@@ -16,7 +16,9 @@ def read_data_from_filename(filename: str):
 		with open(filename, "r") as file:
 			return json.load(file)
 	except Exception as e:
-		_logger.error(f"failed to read the file {filename}, raising and aborting", exc_info=e)
+		_logger.error(
+			f"failed to read the file {filename}, raising and aborting", exc_info=e
+		)
 
 
 def read_dots_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
@@ -24,6 +26,6 @@ def read_dots_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
 	return tantri.cli.input_files.rows_to_dots(data)
 
 
-def read_dipoles_json_file(filename: str) -> Sequence[tantri.dipoles.DotPosition]:
+def read_dipoles_json_file(filename: str) -> Sequence[tantri.dipoles.DipoleTO]:
 	data = read_data_from_filename(filename)
-	return tantri.cli.input_files.rows_to_dots(data)
+	return tantri.cli.input_files.rows_to_dipoles(data)
