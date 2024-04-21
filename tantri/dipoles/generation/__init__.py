@@ -1,38 +1,90 @@
 import numpy
-from typing import Sequence
+from typing import Sequence, Optional
 from dataclasses import dataclass
 from tantri.dipoles.types import DipoleTO
+from enum import Enum
+import logging
 
 
+_logger = logging.getLogger(__name__)
 # stuff for generating random dipoles from parameters
+
+
+class Orientation(Enum):
+	XY = 1
+	Z = 2
+	RANDOM = 3
 
 
 # A description of the parameters needed to generate random dipoles
 @dataclass
 class DipoleGenerationConfig:
-	# assumed len 3
-	p: numpy.ndarray
-	s: numpy.ndarray
+	# note no actual checks anywhere that these are sensibly defined with min less than max etc.
+	x_min: float
+	x_max: float
+	y_min: float
+	y_max: float
+	z_min: float
+	z_max: float
 
-	# should be 1/tau up to some pis
-	w: float
+	mag: float
+
+	# these are log_10 of actual value
+	w_log_min: float
+	w_log_max: float
+
+	orientation: Orientation
+
+	dipole_count: int
+	generation_seed: int
 
 
-def row_to_dipole(input_dict: dict) -> DipoleTO:
-	p = input_dict["p"]
-	if len(p) != 3:
-		raise ValueError(
-			f"p parameter in input_dict [{input_dict}] does not have length 3"
+def make_dipoles(
+	config: DipoleGenerationConfig,
+	rng_override: Optional[numpy.random.Generator] = None,
+) -> Sequence[DipoleTO]:
+
+	if rng_override is None:
+		_logger.info(
+			f"Using the seed [{config.generation_seed}] provided by configuration for dipole generation"
 		)
-	s = input_dict["s"]
-	if len(s) != 3:
-		raise ValueError(
-			f"s parameter in input_dict [{input_dict}] does not have length 3"
+		rng = numpy.random.default_rng(config.generation_seed)
+	else:
+		rng = rng_override
+
+	dipoles = []
+
+	for i in range(config.dipole_count):
+		sx = rng.uniform(config.x_min, config.x_max)
+		sy = rng.uniform(config.y_min, config.y_max)
+		sz = rng.uniform(config.z_min, config.z_max)
+
+		# orientation
+		# 0, 1, 2
+		# xy, z, random
+
+		if config.orientation is Orientation.RANDOM:
+			theta = numpy.arccos(2 * rng.random() - 1)
+			phi = 2 * numpy.pi * rng.random()
+		elif config.orientation is Orientation.Z:
+			theta = 0
+			phi = 0
+		elif config.orientation is Orientation.XY:
+			theta = numpy.pi / 2
+			phi = 2 * numpy.pi * rng.random()
+		else:
+			raise ValueError(
+				f"this shouldn't have happened, orientation index: {config}"
+			)
+
+		px = config.mag * numpy.cos(phi) * numpy.sin(theta)
+		py = config.mag * numpy.sin(phi) * numpy.sin(theta)
+		pz = config.mag * numpy.cos(theta)
+
+		w = 10 ** rng.uniform(config.w_log_min, config.w_log_max)
+
+		dipoles.append(
+			DipoleTO(numpy.array([px, py, pz]), numpy.array([sx, sy, sz]), w)
 		)
-	w = input_dict["w"]
 
-	return DipoleTO(p, s, w)
-
-
-def rows_to_dipoles(dot_dict_array: Sequence[dict]) -> Sequence[DipoleTO]:
-	return [row_to_dipole(input_dict) for input_dict in dot_dict_array]
+	return dipoles
