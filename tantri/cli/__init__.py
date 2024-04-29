@@ -8,7 +8,7 @@ import tantri.dipoles
 import json
 import tantri.dipoles.generation
 import pathlib
-import tqdm  # type: ignore
+
 
 _logger = logging.getLogger(__name__)
 
@@ -93,7 +93,7 @@ def cli(log, log_file):
 @click.option(
 	"output_file",
 	"-o",
-	type=click.File("w"),
+	type=click.Path(path_type=pathlib.Path),
 	help="The output file to write, in csv format",
 	required=True,
 )
@@ -111,6 +111,28 @@ def write_time_series(
 	"""
 	Generate a time series for the passed in parameters.
 	"""
+	_write_time_series(
+		dipoles_file,
+		dots_file,
+		measurement_type,
+		delta_t,
+		num_iterations,
+		time_series_rng_seed,
+		output_file,
+		header_row,
+	)
+
+
+def _write_time_series(
+	dipoles_file,
+	dots_file,
+	measurement_type,
+	delta_t,
+	num_iterations,
+	time_series_rng_seed,
+	output_file,
+	header_row,
+):
 	_logger.debug(
 		f"Received parameters [dipoles_file: {dipoles_file}] and [dots_file: {dots_file}]"
 	)
@@ -126,29 +148,30 @@ def write_time_series(
 
 	_logger.debug(f"Using measurement {measurement_enum.name}")
 	labels = [dot.label for dot in dots]
-	if header_row:
-		value_labels = ", ".join([f"{value_name}_{label}" for label in labels])
-		output_file.write(f"t (s), {value_labels}\n")
+	with output_file.open("w") as out:
+		if header_row:
+			value_labels = ", ".join([f"{value_name}_{label}" for label in labels])
+			out.write(f"t (s), {value_labels}\n")
 
-	_logger.debug(
-		f"Going to simulate {num_iterations} iterations with a delta t of {delta_t}"
-	)
-
-	_logger.debug(f"Got seed {time_series_rng_seed}")
-	if time_series_rng_seed is None:
-		time_series = tantri.dipoles.DipoleTimeSeries(
-			dipoles, dots, measurement_enum, delta_t
-		)
-	else:
-		rng = numpy.random.default_rng(time_series_rng_seed)
-		time_series = tantri.dipoles.DipoleTimeSeries(
-			dipoles, dots, measurement_enum, delta_t, rng
+		_logger.debug(
+			f"Going to simulate {num_iterations} iterations with a delta t of {delta_t}"
 		)
 
-	for i in tqdm.trange(num_iterations):
-		transition = time_series.transition()
-		transition_values = ", ".join(str(transition[label]) for label in labels)
-		output_file.write(f"{i * delta_t}, {transition_values}\n")
+		_logger.debug(f"Got seed {time_series_rng_seed}")
+		if time_series_rng_seed is None:
+			time_series = tantri.dipoles.DipoleTimeSeries(
+				dipoles, dots, measurement_enum, delta_t
+			)
+		else:
+			rng = numpy.random.default_rng(time_series_rng_seed)
+			time_series = tantri.dipoles.DipoleTimeSeries(
+				dipoles, dots, measurement_enum, delta_t, rng
+			)
+
+		for i in range(num_iterations):
+			transition = time_series.transition()
+			transition_values = ", ".join(str(transition[label]) for label in labels)
+			out.write(f"{i * delta_t}, {transition_values}\n")
 
 
 @cli.command()
@@ -158,12 +181,16 @@ def write_time_series(
 )
 @click.argument(
 	"output_file",
-	type=click.File("w"),
+	type=click.Path(path_type=pathlib.Path),
 )
 @click.option(
 	"--override-rng-seed", type=int, help="Seed to override the generation config spec."
 )
 def generate_dipoles(generation_config, output_file, override_rng_seed):
+	_generate_dipoles(generation_config, output_file, override_rng_seed)
+
+
+def _generate_dipoles(generation_config, output_file, override_rng_seed):
 	"""Generate random dipoles as described by GENERATION_CONFIG and output to OUTPUT_FILE.
 
 	GENERATION_CONFIG should be a JSON file that matches the appropriate spec, and OUTPUT_FILE will contain JSON formatted contents.
@@ -187,9 +214,10 @@ def generate_dipoles(generation_config, output_file, override_rng_seed):
 	_logger.debug(f"generating dipoles with config {config}...")
 	generated = tantri.dipoles.generation.make_dipoles(config, override_rng)
 
-	output_file.write(
-		json.dumps(
-			[g.as_dict() for g in generated],
-			cls=tantri.cli.input_files.write_dipoles.NumpyEncoder,
+	with output_file.open("w") as out:
+		out.write(
+			json.dumps(
+				[g.as_dict() for g in generated],
+				cls=tantri.cli.input_files.write_dipoles.NumpyEncoder,
+			)
 		)
-	)
