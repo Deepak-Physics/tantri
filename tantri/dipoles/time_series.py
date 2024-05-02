@@ -121,7 +121,7 @@ class DipoleTimeSeries:
 		self.dt = super_sample.super_dt
 		self.super_sample_ratio = super_sample.super_sample_ratio
 
-	def transition(self) -> typing.Dict[str, float]:
+	def _sub_transition(self) -> typing.Dict[str, float]:
 		new_vals = [dipole.transition(self.dt, self.rng) for dipole in self.dipoles]
 
 		ret = {}
@@ -132,3 +132,6 @@ class DipoleTimeSeries:
 				else:
 					ret[k] += v
 		return ret
+
+	def transition(self) -> typing.Dict[str, float]:
+		return [self._sub_transition() for i in range(self.super_sample_ratio)][-1]

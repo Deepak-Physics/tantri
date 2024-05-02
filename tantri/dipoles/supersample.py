@@ -1,7 +1,6 @@
 import dataclasses
 import logging
-
-# import math
+import math
 
 _logger = logging.getLogger(__name__)
 
@@ -25,6 +24,10 @@ def get_supersample(max_frequency: float, dt: float) -> SuperSample:
 		return SuperSample(super_dt=dt, super_sample_ratio=1)
 	else:
 		# else we want a such that a / dt > 10 * max_freq, or a > 10 * dt * max_freq, a = math.ceil(10 * dt * max_freq)
-		# a = math.ceil(DESIRED_THRESHOLD * dt * max_frequency)
-		# return SuperSample(super_dt=dt / a, super_sample_ratio=a)
-		return SuperSample(super_dt=dt, super_sample_ratio=1)
+		a = math.ceil(DESIRED_THRESHOLD * dt * max_frequency)
+		_logger.debug(
+			f"max_frequency {max_frequency} and delta_t {dt} needs a ratio of {a}"
+		)
+		ret_val = SuperSample(super_dt=dt / a, super_sample_ratio=a)
+		_logger.debug(ret_val)
+		return ret_val
