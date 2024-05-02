@@ -1,5 +1,5 @@
 import json
-from tantri.dipoles.generation import DipoleGenerationConfig, Orientation
+from tantri.dipoles.types import DipoleGenerationConfig, Orientation
 
 
 def test_serialise_generation_config_to_json(snapshot):

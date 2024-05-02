@@ -1,4 +1,5 @@
-from tantri.dipoles.generation import DipoleGenerationConfig, make_dipoles, Orientation
+from tantri.dipoles.types import DipoleGenerationConfig, Orientation
+from tantri.dipoles.generation import make_dipoles
 import numpy
 
 

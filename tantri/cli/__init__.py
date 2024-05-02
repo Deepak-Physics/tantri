@@ -7,6 +7,7 @@ import tantri.cli.file_importer
 import tantri.dipoles
 import json
 import tantri.dipoles.generation
+import tantri.dipoles.types
 import pathlib
 
 
@@ -205,7 +206,7 @@ def _generate_dipoles(generation_config, output_file, override_rng_seed):
 
 	with open(generation_config, "r") as config_file:
 		data = json.load(config_file)
-	config = tantri.dipoles.generation.DipoleGenerationConfig(**data)
+	config = tantri.dipoles.types.DipoleGenerationConfig(**data)
 
 	override_rng = None
 	if override_rng_seed is not None:
