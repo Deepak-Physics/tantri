@@ -4,10 +4,8 @@ import tantri
 import numpy
 import tantri.cli.input_files.write_dipoles
 import tantri.cli.file_importer
-import tantri.dipoles
 import json
-import tantri.dipoles.generation
-import tantri.dipoles.types
+import tantri.dipoles
 import pathlib
 
 
@@ -206,14 +204,14 @@ def _generate_dipoles(generation_config, output_file, override_rng_seed):
 
 	with open(generation_config, "r") as config_file:
 		data = json.load(config_file)
-	config = tantri.dipoles.types.DipoleGenerationConfig(**data)
+	config = tantri.dipoles.DipoleGenerationConfig(**data)
 
 	override_rng = None
 	if override_rng_seed is not None:
 		_logger.info(f"Overriding the rng with a new one with seed {override_rng_seed}")
 		override_rng = numpy.random.default_rng(override_rng_seed)
 	_logger.debug(f"generating dipoles with config {config}...")
-	generated = tantri.dipoles.generation.make_dipoles(config, override_rng)
+	generated = tantri.dipoles.make_dipoles(config, override_rng)
 
 	with output_file.open("w") as out:
 		out.write(
