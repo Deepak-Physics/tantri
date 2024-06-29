@@ -144,3 +144,6 @@ cython_debug/
 
 .csv
 .idea
+
+# just a local scripts dir for us to be able to run things in
+local_scripts/
