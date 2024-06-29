@@ -65,3 +65,12 @@ release:
 
 htmlcov:
 	poetry run pytest --cov-report=html
+
+zsh_completions:
+	#!/usr/bin/env bash
+	set -euxo pipefail
+	if [[ "${DO_NIX_CUSTOM:=0}" -eq 1 ]]; then
+		eval "$(_TANTRI_COMPLETE=zsh_source tantri)"
+	else
+		echo "Nope only nix."
+	fi
