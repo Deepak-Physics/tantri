@@ -112,7 +112,6 @@ class EventDipoleTimeSeries:
 			_logger.debug(f"Doing dipole {dipole}")
 			series = dipole.get_time_series(self.dt, self.num_samples, self.rng)
 			for time, meases in series:
-				_logger.debug(f"Working on time {time}, got measures {meases}")
 				if time in collected_dictionary:
 					for k, v in meases.items():
 
@@ -133,8 +132,6 @@ def get_num_events_before(
 	event_times: List = []
 	random_size = max(1, int(total_time // scale))
 	while sum(event_times) < total_time:
-		_logger.debug(sum(event_times))
-		_logger.debug(event_times)
 		event_times.extend(rng.exponential(scale=scale, size=random_size))
 
 	accumulator = 0
