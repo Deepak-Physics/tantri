@@ -144,3 +144,5 @@ cython_debug/
 
 .csv
 .idea
+
+local_scripts/
