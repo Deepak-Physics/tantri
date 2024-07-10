@@ -21,7 +21,7 @@ class DipoleTO:
 class Orientation(str, Enum):
 	# Enum for orientation, making string for json serialisation purposes
 	#
-	# Note that htis might not be infinitely extensible?
+	# Note that this might not be infinitely extensible?
 	# https://stackoverflow.com/questions/75040733/is-there-a-way-to-use-strenum-in-earlier-python-versions
 	XY = "XY"
 	Z = "Z"

@@ -16,4 +16,4 @@ Build with `just`, preferred over `do.sh` I think.
 
 ## CLI
 
-the json files for dots and dipoles have a specific format that ignores extraneous data but is sad about missing fields.
+The json files for dots and dipoles have a specific format that ignores extraneous data but is sad about missing fields.
