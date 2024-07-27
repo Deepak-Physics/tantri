@@ -4,6 +4,56 @@ import numpy.random
 import typing
 from tantri.dipoles.types import DipoleTO, DotPosition, DipoleMeasurementType
 import tantri.dipoles.supersample
+import tantri.util
+import scipy.stats
+import scipy.fft
+import logging
+
+_logger = logging.getLogger(__name__)
+
+
+@dataclass
+class APSDResult:
+	psd_dict: typing.Dict[str, numpy.ndarray]
+	freqs: numpy.ndarray
+
+
+@dataclass
+class TimeSeriesResult:
+	series_dict: typing.Dict[str, numpy.ndarray]
+	num_points: int
+	delta_t: float
+
+	def get_time_points(self):
+		return [t * self.delta_t for t in range(self.num_points)]
+
+	def get_apsds(self) -> APSDResult:
+		def sq(a):
+			return numpy.real(a * numpy.conjugate(a))
+
+		def psd(v):
+			return sq(scipy.fft.rfft(v)[1:]) * self.delta_t / self.num_points
+
+		fft_dict = {k: psd(v) for k, v in self.series_dict.items()}
+		freqs = scipy.fft.rfftfreq(self.num_points, self.delta_t)[1:]
+
+		return APSDResult(fft_dict, freqs)
+
+
+def average_apsds(apsds: typing.Sequence[APSDResult]) -> APSDResult:
+	def mean(list_of_arrays: typing.Sequence[numpy.ndarray]) -> numpy.ndarray:
+		return numpy.mean(numpy.array(list_of_arrays), axis=0)
+
+	if len(apsds) >= 1:
+		for subsequent in apsds[1:]:
+			if not numpy.array_equal(subsequent.freqs, apsds[0].freqs):
+				raise ValueError(
+					f"Could not average apsds, as {subsequent} does not match the frequencies in {apsds[0]}"
+				)
+	freqs = apsds[0].freqs
+
+	average_dict = tantri.util.dict_reduce([apsd.psd_dict for apsd in apsds], mean)
+	return APSDResult(average_dict, freqs)
 
 
 @dataclass
@@ -74,6 +124,27 @@ class WrappedDipole:
 				self.flip_state()
 		return {k: self.state * v for k, v in self.cache.items()}
 
+	def time_series(
+		self,
+		dt: float,
+		num_points: int,
+		rng_to_use: typing.Optional[numpy.random.Generator] = None,
+	) -> typing.Dict[str, numpy.ndarray]:
+
+		# don't forget to set rng
+		if rng_to_use is None:
+			rng = numpy.random.default_rng()
+		else:
+			rng = rng_to_use
+
+		# scale effective mu by the sample rate.
+		# mu (or w) has units of events/time, so effective rate is events/time * dt, giving mu per dt
+		eff_mu = dt * self.w
+		events = scipy.stats.poisson.rvs(eff_mu, size=num_points, random_state=rng)
+		telegraph_sequence = numpy.cumprod((-1) ** events)
+
+		return {k: telegraph_sequence * v for k, v in self.cache.items()}
+
 	def flip_state(self):
 		self.state *= -1
 
@@ -113,6 +184,8 @@ class DipoleTimeSeries:
 		self.dipoles = get_wrapped_dipoles(dipoles, dots, measurement_type)
 		self.state = 0
 
+		self.real_delta_t = dt
+
 		# we may need to supersample, because of how dumb this process is.
 		# let's find our highest frequency
 		max_frequency = max(d.w for d in self.dipoles)
@@ -135,3 +208,53 @@ class DipoleTimeSeries:
 
 	def transition(self) -> typing.Dict[str, float]:
 		return [self._sub_transition() for i in range(self.super_sample_ratio)][-1]
+
+	def _generate_series(
+		self, num_points: int, delta_t: float
+	) -> typing.Dict[str, numpy.ndarray]:
+
+		serieses = [
+			dipole.time_series(delta_t, num_points, self.rng) for dipole in self.dipoles
+		]
+
+		result = {}
+		for series in serieses:
+			for k, v in series.items():
+				if k not in result:
+					result[k] = v
+				else:
+					result[k] += v
+
+		return result
+
+	def generate_series(
+		self, num_points: int, override_delta_t: typing.Optional[float] = None
+	) -> TimeSeriesResult:
+
+		delta_t_to_use: float
+		if override_delta_t is not None:
+			delta_t_to_use = override_delta_t
+		else:
+			delta_t_to_use = self.real_delta_t
+
+		series = self._generate_series(num_points, delta_t_to_use)
+
+		return TimeSeriesResult(
+			series_dict=series, num_points=num_points, delta_t=delta_t_to_use
+		)
+
+	def generate_average_apsd(
+		self,
+		num_series: int,
+		num_time_series_points: int,
+		override_delta_t: typing.Optional[float] = None,
+	) -> APSDResult:
+
+		apsds = [
+			self.generate_series(num_time_series_points, override_delta_t).get_apsds()
+			for _ in range(num_series)
+		]
+
+		_logger.debug(f"Averaging {num_series} series")
+
+		return average_apsds(apsds)
