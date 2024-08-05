@@ -65,28 +65,38 @@ class Bin:
 		summary_dict = {k: _summarise_values(v) for k, v in self.point_y_dict.items()}
 		return BinSummary(mean_x, summary_dict)
 
-	def stdev_ys(self) -> typing.Dict[str, float]:
-		return {k: v.std(axis=0, ddof=1).item() for k, v in self.point_y_dict.items()}
-
 
 def _construct_bins(xs: numpy.ndarray, bin_config: BinConfig) -> numpy.ndarray:
-	min_x = numpy.min(xs)
+	min_x_raw = numpy.min(xs)
 
 	# if the bin config requested bin_min is None, then we can ignore it.
 
 	if bin_config.bin_min is not None:
 		_logger.debug(f"Received a desired bin_min={bin_config.bin_min}")
-		if bin_config.bin_min > min_x:
+		if bin_config.bin_min > min_x_raw:
 			raise ValueError(
-				f"The lowest x value of {xs=} was {min_x=}, which is lower than the requested bin_min={bin_config.bin_min}"
+				f"The lowest x value of {xs=} was {min_x_raw=}, which is lower than the requested bin_min={bin_config.bin_min}"
 			)
 		else:
 			_logger.debug(f"Setting minimum to {bin_config.bin_min}")
-			min_x = bin_config.bin_min
+			min_x_raw = bin_config.bin_min
 
-	max_x = numpy.max(xs)
+	max_x_raw = numpy.max(xs)
+
+	if bin_config.log_scale:
+		min_x = numpy.log10(min_x_raw)
+		max_x = numpy.log10(max_x_raw)
+	else:
+		min_x = min_x_raw
+		max_x = max_x_raw
+
 	num_points = numpy.ceil(1 + (max_x - min_x) / bin_config.bin_width)
-	return min_x + (numpy.arange(0, num_points) * bin_config.bin_width)
+	bins = min_x + (numpy.arange(0, num_points) * bin_config.bin_width)
+
+	if bin_config.log_scale:
+		return 10**bins
+	else:
+		return bins
 
 
 def _populate_bins(
