@@ -206,14 +206,52 @@ def test_group_x_bins_log(snapshot):
 
 
 def test_group_x_bins_mean_log(snapshot):
-	x_list = numpy.array([0.0158489, 0.0316228, 0.0794328, 0.158489, 0.17378, 0.316228, 0.944061, 0.977237, 0.988553, 3.16228, 5.01187, 15.8489, 25.1189, 31.6228, 158.489, 630.957])
+	x_list = numpy.array(
+		[
+			0.0158489,
+			0.0316228,
+			0.0794328,
+			0.158489,
+			0.17378,
+			0.316228,
+			0.944061,
+			0.977237,
+			0.988553,
+			3.16228,
+			5.01187,
+			15.8489,
+			25.1189,
+			31.6228,
+			158.489,
+			630.957,
+		]
+	)
 	y_dict = {
 		"basic_lorentzian": (
-			numpy.array([0.159056, 0.158763, 0.156715, 0.149866, 0.148118, 0.127657, 0.0497503, 0.0474191, 0.0466561, 0.00619907, 0.00252714, 0.000256378, 0.000102165, 0.0000644769, 2.56787e-6, 1.62024e-7])
+			numpy.array(
+				[
+					0.159056,
+					0.158763,
+					0.156715,
+					0.149866,
+					0.148118,
+					0.127657,
+					0.0497503,
+					0.0474191,
+					0.0466561,
+					0.00619907,
+					0.00252714,
+					0.000256378,
+					0.000102165,
+					0.0000644769,
+					2.56787e-6,
+					1.62024e-7,
+				]
+			)
 		)
 	}
 
-	bin_config = binning.BinConfig(log_scale=True, bin_width=1, bin_min=-2)
+	bin_config = binning.BinConfig(log_scale=True, bin_width=1, bin_min=1e-2)
 	# expected_bins = numpy.array([1, 9, 17, 25, 33])
 
 	binned = binning.bin_lists(x_list, y_dict, bin_config)
@@ -222,18 +260,55 @@ def test_group_x_bins_mean_log(snapshot):
 	assert mean_binned == snapshot
 
 
-# def test_group_x_bins_summary(snapshot):
-# 	x_list = numpy.array([1, 2.8, 8, 12.2, 13.6, 17, 19.71, 20, 24, 33])
-# 	y_dict = {
-# 		"identity_plus_one": (
-# 			numpy.array([1, 2.8, 8, 12.2, 13.6, 17, 19.71, 20, 24, 33]) + 2
-# 		)
-# 	}
+def test_group_x_bins_summary_log(snapshot):
+	x_list = numpy.array(
+		[
+			0.0158489,
+			0.0316228,
+			0.0794328,
+			0.158489,
+			0.17378,
+			0.316228,
+			0.944061,
+			0.977237,
+			0.988553,
+			3.16228,
+			5.01187,
+			15.8489,
+			25.1189,
+			31.6228,
+			158.489,
+			630.957,
+		]
+	)
+	y_dict = {
+		"basic_lorentzian": (
+			numpy.array(
+				[
+					0.159056,
+					0.158763,
+					0.156715,
+					0.149866,
+					0.148118,
+					0.127657,
+					0.0497503,
+					0.0474191,
+					0.0466561,
+					0.00619907,
+					0.00252714,
+					0.000256378,
+					0.000102165,
+					0.0000644769,
+					2.56787e-6,
+					1.62024e-7,
+				]
+			)
+		)
+	}
 
-# 	bin_config = binning.BinConfig(log_scale=False, bin_width=8)
-# 	# expected_bins = numpy.array([1, 9, 17, 25, 33])
+	bin_config = binning.BinConfig(log_scale=True, bin_width=1, bin_min=1e-2)
 
-# 	binned = binning.bin_lists(x_list, y_dict, bin_config)
-# 	summary = [bin.summary_point() for bin in binned]
+	binned = binning.bin_lists(x_list, y_dict, bin_config)
+	summary = [bin.summary_point() for bin in binned]
 
-# 	assert summary == snapshot
+	assert summary == snapshot

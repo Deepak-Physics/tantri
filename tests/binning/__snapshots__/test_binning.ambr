@@ -34,10 +34,53 @@
     ),
   ])
 # ---
+# name: test_group_x_bins_mean_log
+  list([
+    tuple(
+      0.0423015,
+      dict({
+        'basic_lorentzian': 0.15817799999999999,
+      }),
+    ),
+    tuple(
+      0.593058,
+      dict({
+        'basic_lorentzian': 0.09491108333333335,
+      }),
+    ),
+    tuple(
+      4.0870750000000005,
+      dict({
+        'basic_lorentzian': 0.004363105,
+      }),
+    ),
+    tuple(
+      24.196866666666665,
+      dict({
+        'basic_lorentzian': 0.0001410066333333333,
+      }),
+    ),
+    tuple(
+      394.723,
+      dict({
+        'basic_lorentzian': 1.364947e-06,
+      }),
+    ),
+  ])
+# ---
 # name: test_group_x_bins_summary
   list([
     BinSummary(mean_x=3.9333333333333336, summary_values={'identity_plus_one': BinSummaryValue(mean_y=5.933333333333334, stdev_y=3.635014901390823)}),
     BinSummary(mean_x=12.899999999999999, summary_values={'identity_plus_one': BinSummaryValue(mean_y=14.899999999999999, stdev_y=0.9899494936611668)}),
     BinSummary(mean_x=20.177500000000002, summary_values={'identity_plus_one': BinSummaryValue(mean_y=22.177500000000002, stdev_y=2.884329789280923)}),
+  ])
+# ---
+# name: test_group_x_bins_summary_log
+  list([
+    BinSummary(mean_x=0.0423015, summary_values={'basic_lorentzian': BinSummaryValue(mean_y=0.15817799999999999, stdev_y=0.001275436787927965)}),
+    BinSummary(mean_x=0.593058, summary_values={'basic_lorentzian': BinSummaryValue(mean_y=0.09491108333333335, stdev_y=0.05205159393153745)}),
+    BinSummary(mean_x=4.0870750000000005, summary_values={'basic_lorentzian': BinSummaryValue(mean_y=0.004363105, stdev_y=0.0025964466030423193)}),
+    BinSummary(mean_x=24.196866666666665, summary_values={'basic_lorentzian': BinSummaryValue(mean_y=0.0001410066333333333, stdev_y=0.00010167601686387665)}),
+    BinSummary(mean_x=394.723, summary_values={'basic_lorentzian': BinSummaryValue(mean_y=1.364947e-06, stdev_y=1.7011900210905307e-06)}),
   ])
 # ---
