@@ -202,6 +202,150 @@ def _write_time_series(
 
 
 @cli.command()
+@click.option(
+	"--dipoles-file",
+	default="dipoles.json",
+	show_default=True,
+	type=click.Path(exists=True, path_type=pathlib.Path),
+	help="File with json array of dipoles",
+)
+@click.option(
+	"--dots-file",
+	default="dots.json",
+	show_default=True,
+	type=click.Path(exists=True, path_type=pathlib.Path),
+	help="File with json array of dots",
+)
+@click.option(
+	"--measurement-type",
+	type=click.Choice([POTENTIAL, X_ELECTRIC_FIELD]),
+	default=POTENTIAL,
+	help="The type of measurement to simulate",
+	show_default=True,
+)
+@click.option(
+	"--delta-t",
+	"-t",
+	type=float,
+	default=1,
+	help="The delta t between time series iterations.",
+	show_default=True,
+)
+@click.option(
+	"--num-iterations",
+	# Note we're keeping this name to match write-time-series
+	"-n",
+	type=int,
+	default=10,
+	help="The number of time steps per time series, total time is num_iterations * delta_t.",
+	show_default=True,
+)
+@click.option(
+	"--num-time-series",
+	type=int,
+	default=20,
+	help="The number of simulated time series, which will be averaged over",
+	show_default=True,
+)
+@click.option(
+	"--time-series-rng-seed",
+	"-s",
+	type=int,
+	default=None,
+	help="A seed to use to create an override default rng. You should set this.",
+)
+@click.option(
+	"output_file",
+	"-o",
+	type=click.Path(path_type=pathlib.Path),
+	help="The output file to write, in csv format",
+	required=True,
+)
+@click.option("--header-row/--no-header-row", default=False, help="Write a header row")
+def write_apsd(
+	dipoles_file,
+	dots_file,
+	measurement_type,
+	delta_t,
+	num_iterations,
+	num_time_series,
+	time_series_rng_seed,
+	output_file,
+	header_row,
+):
+	"""
+	Generate an APSD for the passed in parameters, averaging over multiple (num_time_series) iterations.
+	"""
+	_write_apsd(
+		dipoles_file,
+		dots_file,
+		measurement_type,
+		delta_t,
+		num_iterations,
+		num_time_series,
+		time_series_rng_seed,
+		output_file,
+		header_row,
+	)
+
+
+def _write_apsd(
+	dipoles_file,
+	dots_file,
+	measurement_type,
+	delta_t,
+	num_iterations,
+	num_time_series,
+	time_series_rng_seed,
+	output_file,
+	header_row,
+):
+	_logger.debug(
+		f"Received parameters [dipoles_file: {dipoles_file}] and [dots_file: {dots_file}]"
+	)
+	dipoles = tantri.cli.file_importer.read_dipoles_json_file(dipoles_file)
+	dots = tantri.cli.file_importer.read_dots_json_file(dots_file)
+
+	if measurement_type == POTENTIAL:
+		measurement_enum = tantri.dipoles.DipoleMeasurementType.ELECTRIC_POTENTIAL
+		value_name = "APSD_V"
+	elif measurement_type == X_ELECTRIC_FIELD:
+		measurement_enum = tantri.dipoles.DipoleMeasurementType.X_ELECTRIC_FIELD
+		value_name = "APSD_Ex"
+
+	_logger.debug(f"Using measurement {measurement_enum.name}")
+	labels = [dot.label for dot in dots]
+	with output_file.open("w") as out:
+		if header_row:
+			value_labels = ", ".join([f"{value_name}_{label}" for label in labels])
+			out.write(f"f (Hz), {value_labels}\n")
+
+		_logger.debug(
+			f"Going to simulate {num_iterations} iterations with a delta t of {delta_t}"
+		)
+
+		_logger.debug(f"Got seed {time_series_rng_seed}")
+		if time_series_rng_seed is None:
+			time_series = tantri.dipoles.DipoleTimeSeries(
+				dipoles, dots, measurement_enum, delta_t
+			)
+		else:
+			rng = numpy.random.default_rng(time_series_rng_seed)
+			time_series = tantri.dipoles.DipoleTimeSeries(
+				dipoles, dots, measurement_enum, delta_t, rng
+			)
+
+		apsd = time_series.generate_average_apsd(
+			num_series=num_time_series, num_time_series_points=num_iterations
+		)
+
+		values_list = zip(*[apsd.psd_dict[label] for label in labels])
+		for freq, values in zip(apsd.freqs, values_list):
+			value_string = ", ".join(str(v) for v in values)
+			out.write(f"{freq}, {value_string}\n")
+
+
+@cli.command()
 @click.argument(
 	"generation_config",
 	type=click.Path(exists=True, path_type=pathlib.Path),
