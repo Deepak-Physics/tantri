@@ -69,7 +69,7 @@ def test_multiple_apsd_compare_analytic():
 		g = dipole.w / ((numpy.pi * f) ** 2 + dipole.w**2)
 		rdiff = dot.r - dipole.s
 
-		return g * ((rdiff.dot(dipole.p) / (numpy.linalg.norm(rdiff) ** 3)) ** 2)
+		return 2 * g * ((rdiff.dot(dipole.p) / (numpy.linalg.norm(rdiff) ** 3)) ** 2)
 
 	estimated_psd = ts_gen.generate_average_apsd(num_series_to_create, num_ts_points)
 
